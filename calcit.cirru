@@ -211,7 +211,7 @@
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel previous) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel app.schema/store
@@ -295,7 +295,7 @@
                 select-keys (saved-record->map raw) ([] :id :text :touch-id :mono?)
                 , Draft
           :examples $ []
-          :schema $ quote $ Fn Input (-> Draft) (:generics Input)
+          :schema $ quote $ Fn Input (-> Draft) (:generics Input) (:open :decode)
         'decode-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-store (raw)
             let
@@ -352,6 +352,7 @@
           :schema $ quote $ Fn Input
             -> $ Map Tag Dynamic
             :generics Input
+            :open :decode
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
             Store :states ({}) :drafts
