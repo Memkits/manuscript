@@ -8,8 +8,8 @@ Demo: http://repo.memkits.org/manuscript/
 
 ### 使用者需要注意
 
-开发工具链要求正式 Calcit CLI / `@calcit/procs` **0.52.0**，请重新安装完整模块图、生成 JS 并刷新。
-正式模块为 Reel 0.11.14、UI 0.16.9、Respo 0.20.3、JS FFI 0.2.29 和 Router 0.12.21。
+开发工具链要求正式 Calcit CLI / `@calcit/procs` **0.53.0**，请重新安装完整模块图、生成 JS 并刷新。
+正式模块为 Reel 0.11.16、UI 0.16.11、Respo 0.20.5、JS FFI 0.2.31 和 Router 0.12.23。
 Vite 8.3.3 和其他 npm 依赖保持原值，lock 配对新 runtime，安装隔离期为一小时。
 
 便笺排序、唯一空草稿、私密标题、Mono、旧 Map/嵌套 Draft 存档及 `manuscript` 存储 key 保持。
@@ -22,7 +22,7 @@ Vite 8.3.3 和其他 npm 依赖保持原值，lock 配对新 runtime，安装隔
 
 https://github.com/calcit-lang/respo-calcit-workflow
 
-Use paired formal Calcit/procs 0.52.0, `caps --ci --strict`, and
+Use paired formal Calcit/procs 0.53.0, `caps --ci --strict`, and
 `yarn install --immutable`. Build with `yarn build`, then run
 `node --test tests/*.test.mjs`. Public upload verification uses cos-upload-action's
 built-in verify settings, with no extra CDN checker.
