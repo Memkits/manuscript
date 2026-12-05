@@ -1,6 +1,6 @@
 {
   "name": "manuscript",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "A Notebook",
   "main": "index.js",
   "packageManager": "yarn@4.18.0",
@@ -20,7 +20,7 @@
     "vite": "8.3.3"
   },
   "dependencies": {
-    "@calcit/procs": "0.58.2",
+    "@calcit/procs": "0.60.1",
     "shortid": "^2.2.16"
   }
 }
