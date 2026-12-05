@@ -8,7 +8,7 @@ Demo: http://repo.memkits.org/manuscript/
 
 ### 使用者需要注意
 
-开发工具链要求正式 Calcit CLI / `@calcit/procs` **0.58.2**，请重新安装完整模块图、生成 JS 并刷新。
+开发工具链要求正式 Calcit CLI / `@calcit/procs` **0.60.1**，请重新安装完整模块图、生成 JS 并刷新。
 正式模块为 Reel 0.11.17、UI 0.16.12、Respo 0.20.7、JS FFI 0.2.34 和 Router 0.12.24。
 Vite 8.3.3 和其他 npm 依赖保持原值，lock 配对新 runtime，安装隔离期为一小时。
 
@@ -22,7 +22,7 @@ Vite 8.3.3 和其他 npm 依赖保持原值，lock 配对新 runtime，安装隔
 
 https://github.com/calcit-lang/respo-calcit-workflow
 
-Use paired formal Calcit/procs 0.58.2, `caps --ci --strict`, and
+Use paired formal Calcit/procs 0.60.1, `caps --ci --strict`, and
 `yarn install --immutable`. Build with `yarn build`, then run
 `node --test tests/*.test.mjs`. Public upload verification uses cos-upload-action's
 built-in verify settings, with no extra CDN checker.
