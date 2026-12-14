@@ -298,15 +298,26 @@
           :schema $ quote $ Map Tag String
         'decode-draft $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-draft (raw)
-            decode-map-as
-              select-keys (saved-record->map raw) ([] :id :text :touch-id :mono?)
-              , Draft
+            match (try-decode-map-as raw Draft)
+              (:ok d) d
+              (:err _)
+                decode-map-as
+                  select-keys
+                    match (try-struct->map raw)
+                      (:some m) m
+                      (:none)
+                        decode-map-as raw $ Map Tag Dynamic
+                    [] :id :text :touch-id :mono?
+                  , Draft
           :examples $ []
           :schema $ quote $ Fn Input (-> Draft) (:generics Input) (:open :decode)
         'decode-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-store (raw)
             let
-                data $ saved-record->map raw
+                data $ match (try-struct->map raw)
+                  (:some m) m
+                  (:none)
+                    decode-map-as raw $ Map Tag Dynamic
                 drafts $ decode-map-as
                   .unwrap $ get data :drafts
                   Map String Dynamic
@@ -351,17 +362,6 @@
             Draft :id | :text | :touch-id 0 :mono? false
           :examples $ []
           :schema $ quote Draft
-        'saved-record->map $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn saved-record->map (raw)
-            match (try-struct->map raw)
-              (:some m) m
-              (:none)
-                decode-map-as raw $ Map Tag Dynamic
-          :examples $ []
-          :schema $ quote $ Fn Input
-            -> $ Map Tag Dynamic
-            :generics Input
-            :open :decode
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
             Store :states ({}) :drafts
