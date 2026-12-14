@@ -82,7 +82,8 @@
                     {}
                       :background-color $ hsl 0 0 100 $ Some 0.2
                       :top $ + 16 $ * idx 32
-                    {} $ :top $ + 16 (* idx 32)
+                    {} (:background-color |transparent)
+                      :top $ + 16 $ * idx 32
                   :on-click $ fn (event dispatch!)
                     hint-fn $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
@@ -183,7 +184,10 @@
             match
               storage-get $ .unwrap $ get config/site :storage-key
               (:some raw)
-                dispatch! $ app.schema/Op :hydrate-storage $ app.schema/decode-store (parse-cirru-edn raw)
+                match (try-parse-cirru-edn-as raw app.schema/Store)
+                  (:ok store)
+                    dispatch! $ app.schema/Op :hydrate-storage store
+                  (:err _) &unit
               (:none) &unit
             render-app!
             add-watch! *reel :changes $ fn (reel previous) (render-app!)
@@ -215,9 +219,15 @@
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel previous) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel app.schema/store
-                hud! |ok~ |Ok
+                let
+                    hud-ok! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
+                  hud-ok! |ok~ |Ok
                 , &unit
-              do (hud! |error build-errors) &unit
+              do
+                let
+                    hud-err! $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit) (:features :io :js-ffi)
+                  hud-err! |error build-errors
+                , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'render-app! $ %{} 'CodeEntry (:doc |)
@@ -288,18 +298,26 @@
           :schema $ quote $ Map Tag String
         'decode-draft $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-draft (raw)
-            if
-              and (struct? raw) (&struct:matches? raw Draft)
-              assert-type raw Draft
-              decode-map-as
-                select-keys (saved-record->map raw) ([] :id :text :touch-id :mono?)
-                , Draft
+            match (try-decode-map-as raw Draft)
+              (:ok d) d
+              (:err _)
+                decode-map-as
+                  select-keys
+                    match (try-struct->map raw)
+                      (:some m) m
+                      (:none)
+                        decode-map-as raw $ Map Tag Dynamic
+                    [] :id :text :touch-id :mono?
+                  , Draft
           :examples $ []
           :schema $ quote $ Fn Input (-> Draft) (:generics Input) (:open :decode)
         'decode-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-store (raw)
             let
-                data $ saved-record->map raw
+                data $ match (try-struct->map raw)
+                  (:some m) m
+                  (:none)
+                    decode-map-as raw $ Map Tag Dynamic
                 drafts $ decode-map-as
                   .unwrap $ get data :drafts
                   Map String Dynamic
@@ -321,7 +339,7 @@
                   , 'String
               Store :states states :drafts checked-drafts :pointer pointer :version version
           :examples $ []
-          :schema $ quote $ Fn Input (-> Store) (:generics Input)
+          :schema $ quote $ Fn Input (-> Store) (:generics Input) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |state-values)
             :code $ quote $ let
                 raw $ &{} :states
@@ -344,15 +362,6 @@
             Draft :id | :text | :touch-id 0 :mono? false
           :examples $ []
           :schema $ quote Draft
-        'saved-record->map $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn saved-record->map (raw)
-            if (struct? raw) (&struct:to-map raw)
-              decode-map-as raw $ Map Tag Dynamic
-          :examples $ []
-          :schema $ quote $ Fn Input
-            -> $ Map Tag Dynamic
-            :generics Input
-            :open :decode
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
             Store :states ({}) :drafts
