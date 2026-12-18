@@ -45,7 +45,7 @@
                   :class-name $ str-spaced css/flex css/textarea |text style-textbox
                   :placeholder |new...
                   :on-input $ fn (event dispatch!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     dispatch! $ app.schema/Op :text $ event-value event
@@ -53,9 +53,9 @@
                 comp-typed-reel (>> states :reel) reel ({}) on-control!
           :examples $ []
           :schema $ quote $ Fn (reel.typed/State app.schema/Op app.schema/Store)
-            Fn reel.typed/Control (-> Unit) (:features :state)
+            Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
-            :features :js-ffi :state
+            :features :io :js-ffi :state
         'comp-mono $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-mono (mono?)
             span
@@ -64,7 +64,7 @@
                 :style $ {} $ :color
                   if mono? (hsl 0 0 40) (hsl 0 0 90)
                 :on-click $ fn (event dispatch!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op $ -> Unit
                     -> Unit
                   dispatch! $ app.schema/Op :mono
@@ -85,7 +85,7 @@
                     {} (:background-color |transparent)
                       :top $ + 16 $ * idx 32
                   :on-click $ fn (event dispatch!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     dispatch! $ app.schema/Op :pointer draft-id
@@ -159,6 +159,10 @@
         :code $ quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
+        '*mounted? $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defref *mounted? false
+          :examples $ []
+          :schema $ quote $ Ref Bool
         '*reel $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *reel (typed/new-reel app.schema/store)
           :examples $ []
@@ -175,9 +179,10 @@
               (reel.typed/Control control) (typed/apply-control updater @*reel control)
               (app.schema/Op action)
                 typed/record-op updater @*reel action (generate-id!) (host/now-ms)
+            when @*mounted? $ render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn app.schema/ResolvedOp (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn app.schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
@@ -189,8 +194,8 @@
                     dispatch! $ app.schema/Op :hydrate-storage store
                   (:err _) &unit
               (:none) &unit
+            reset! *mounted? true
             render-app!
-            add-watch! *reel :changes $ fn (reel previous) (render-app!)
             listen-devtools! |k on-control!
             set-before-unload! $ fn (event) (persist-storage!)
             repeat! 60 persist-storage!
@@ -205,7 +210,7 @@
         'on-control! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-control! (control) (dispatch-resolved! control)
           :examples $ []
-          :schema $ quote $ Fn typed/Control (-> Unit) (:features :state)
+          :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
         'persist-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn persist-storage! ()
             storage-set!
@@ -216,9 +221,9 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (remove-watch! *reel :changes) (clear-cache!)
-                add-watch! *reel :changes $ fn (reel previous) (render-app!)
+              do (clear-cache!)
                 reset! *reel $ typed/refresh updater @*reel app.schema/store
+                render-app!
                 let
                     hud-ok! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
                   hud-ok! |ok~ |Ok
@@ -400,9 +405,7 @@
                             empty-ids $ -> empty-drafts
                               map $ fn (draft) draft.:id
                               filter $ fn (draft-id) (not= draft-id pointer)
-                          .fold (&set:to-list empty-ids) changed-drafts $ fn (remaining id)
-                            hint-fn $ Fn (Map String schema/Draft) String $ -> (Map String schema/Draft)
-                            .dissoc remaining id
+                          .fold (&set:to-list empty-ids) changed-drafts $ fn (remaining id) (.dissoc remaining id)
                     assoc store :drafts next-drafts
                 (:pointer pointer-id) (assoc store :pointer pointer-id)
                 (:hydrate-storage data) data
