@@ -35,10 +35,9 @@ jobs:
         yarn --version
 
     - name: Set up Calcit and Caps
-      uses: calcit-lang/setup-calcit@v1.5.2
+      uses: calcit-lang/setup-calcit@v1.6.1
       with:
         tools: calcit,caps
-        caps-version: "0.1.2"
         deps-file: deps.cirru
 
     - name: Resolve immutable dependencies

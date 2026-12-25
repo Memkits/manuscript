@@ -20,7 +20,6 @@
     "vite": "8.3.7"
   },
   "dependencies": {
-    "@calcit/procs": "0.79.0",
     "shortid": "^2.2.16"
   }
 }
