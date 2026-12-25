@@ -6,6 +6,8 @@ Manuscript
 
 Demo: http://repo.memkits.org/manuscript/
 
+在线源码浏览：<a href="https://repo.calcit-lang.org/calcit-viewer/?repo=Memkits/manuscript" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>
+
 ### 使用者需要注意
 
 开发工具链要求正式 Calcit CLI / `@calcit/procs` **0.61.0**，请重新安装完整模块图、生成 JS 并刷新。
